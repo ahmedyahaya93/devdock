@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07090e">
+  <title>DevDock | Turnkey Mobile Environment Setup for Remote Developers</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone for JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-surface: #0e131f;
+      --bg-surface-elevated: #161d2f;
+      --bg-surface-border: rgba(255, 255, 255, 0.08);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: #f3f4f6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(6, 182, 212, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    code, pre, .font-mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(14, 19, 31, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+
+    .glass-panel {
+      background: rgba(14, 19, 31, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-card {
+      background: rgba(22, 29, 47, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59, 130, 246, 0.35);
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .glass-input {
+      background: rgba(7, 9, 14, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f3f4f6;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .glass-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35); }
+
+    .badge-neon {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 9999px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .macro-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0; font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap; transition: all 0.15s ease; cursor: pointer; user-select: none;
+    }
+    .macro-btn:active, .macro-btn.active {
+      background: #3b82f6; color: white; border-color: #60a5fa; transform: scale(0.95);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+    }
+
+    /* Device frame simulation */
+    .phone-frame {
+      width: 300px;
+      height: 580px;
+      background: #090d16;
+      border: 10px solid #1e293b;
+      border-radius: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-notch {
+      width: 110px;
+      height: 22px;
+      background: #1e293b;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Helper component for Lucide Icons
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const elRef = useRef(null);
+      useEffect(() => {
+        if (elRef.current && window.lucide) {
+          elRef.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+          window.lucide.createIcons({ attrs: { class: className }, nameAttr: 'data-lucide' });
+        }
+      }, [name, className]);
+      return <span ref={elRef} className="inline-flex items-center justify-center" />;
+    };
+
+    // 1. Touch Macro Deck Bar
+    function TouchMacroBar({ onMacroTrigger }) {
+      const [lastKeyPressed, setLastKeyPressed] = useState(null);
+      const macros = [
+        { label: 'ESC', key: 'Escape', icon: 'square' },
+        { label: 'TAB', key: 'Tab', icon: 'move-right' },
+        { label: 'CTRL', key: 'Control' },
+        { label: 'ALT', key: 'Alt' },
+        { label: 'PIPE |', key: '|' },
+        { label: 'TILDE ~', key: '~' },
+        { label: 'CTRL+C', key: 'SIGINT', color: 'text-rose-400', icon: 'flame' },
+        { label: 'CTRL+Z', key: 'SIGTSTP', icon: 'rotate-ccw' },
+        { label: 'GIT SYNC', key: 'git_sync', color: 'text-emerald-400', icon: 'git-branch' },
+        { label: 'FORMAT', key: 'format_code', color: 'text-purple-400', icon: 'code' },
+        { label: 'TMUX ATTACH', key: 'tmux_attach', color: 'text-blue-400', icon: 'terminal' },
+      ];
+
+      const handlePress = (macro) => {
+        setLastKeyPressed(macro.label);
+        if (onMacroTrigger) onMacroTrigger(macro);
+        setTimeout(() => setLastKeyPressed(null), 600);
+      };
+
+      return (
+        <div className="w-full bg-[#0a0e17]/95 border-b border-white/10 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shadow-inner z-50 sticky top-0">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-blue-400 font-semibold pr-2 border-r border-white/10 shrink-0">
+            <Icon name="cpu" className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+            <span>TOUCH MACRO DECK</span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {macros.map((macro, idx) => (
+              <button
+                key={idx}
+                onClick={() => handlePress(macro)}
+                className={`macro-btn ${lastKeyPressed === macro.label ? 'active' : ''} ${macro.color || ''}`}
+              >
+                {macro.icon && <Icon name={macro.icon} className="w-3.5 h-3.5" />}
+                <span>{macro.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {lastKeyPressed && (
+            <div className="ml-auto text-xs font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-md animate-bounce shrink-0">
+              Triggered: {lastKeyPressed}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // 2. Fleet Dashboard with Fully Interactive State
+    function FleetDashboard({ instances, onToggleStatus, onDeleteInstance, onNavigate, onLaunchIDE }) {
+      return (
+        <div className="space-y-6">
+          <div className="glass-panel p-6 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 border-blue-500/20">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="badge-neon badge-blue">
+                  <Icon name="sparkles" className="w-3.5 h-3.5" /> Mobile Remote Fleet
+                </span>
+                <span className="text-xs font-mono text-emerald-400 flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" /> Edge Gateway Connected
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Active Developer Workspaces</h1>
+              <p className="text-sm text-gray-400">Turnkey remote cloud instances optimized for lightweight mobile devices, tablets & Chromebooks.</p>
+            </div>
+
+            <button onClick={() => onNavigate('provisioner')} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 text-white text-sm font-medium shadow-lg flex items-center gap-2">
+              <Icon name="server" className="w-4 h-4" /> Spin Up New Environment
+            </button>
+          </div>
+
+          {/* Stats Bar */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="glass-card p-4 flex items-center gap-4 border-l-4 border-l-blue-500">
+              <div className="p-3 bg-blue-500/10 rounded-xl text-blue-400"><Icon name="cpu" className="w-6 h-6" /></div>
+              <div>
+                <div className="text-xs font-medium text-gray-400 uppercase">Active Cores</div>
+                <div className="text-xl font-bold text-white font-mono">{instances.filter(i => i.status === 'running').length * 4} Cores <span className="text-xs text-emerald-400">Online</span></div>
+              </div>
+            </div>
+
+            <div className="glass-card p-4 flex items-center gap-4 border-l-4 border-l-purple-500">
+              <div className="p-3 bg-purple-500/10 rounded-xl text-purple-400"><Icon name="activity" className="w-6 h-6" /></div>
+              <div>
+                <div className="text-xs font-medium text-gray-400 uppercase">RAM Allocation</div>
+                <div className="text-xl font-bold text-white font-mono">12.4 GB <span className="text-xs text-gray-400">/ 32 GB</span></div>
+              </div>
+            </div>
+
+            <div className="glass-card p-4 flex items-center gap-4 border-l-4 border-l-emerald-500">
+              <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400"><Icon name="wifi" className="w-6 h-6" /></div>
+              <div>
+                <div className="text-xs font-medium text-gray-400 uppercase font-mono">Touch Latency</div>
+                <div className="text-xl font-bold text-emerald-400 font-mono">14 ms <span className="text-xs text-gray-400">(Ultra low)</span></div>
+              </div>
+            </div>
+
+            <div className="glass-card p-4 flex items-center gap-4 border-l-4 border-l-amber-500">
+              <div className="p-3 bg-amber-500/10 rounded-xl text-amber-400"><Icon name="layers" className="w-6 h-6" /></div>
+              <div>
+                <div className="text-xs font-medium text-gray-400 uppercase">Exposed Ports</div>
+                <div className="text-xl font-bold text-white font-mono">4 Ports <span className="text-xs text-emerald-400">SSL Tunnels</span></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Instance List */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {instances.map((inst) => {
+              const isRunning = inst.status === 'running';
+              return (
+                <div key={inst.id} className={`glass-card p-5 flex flex-col justify-between space-y-4 border ${isRunning ? 'border-white/10' : 'border-rose-500/20 opacity-75'}`}>
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-bold text-white">{inst.name}</h3>
+                          <span className={`w-2.5 h-2.5 rounded-full ${isRunning ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'bg-rose-500'}`} />
+                        </div>
+                        <p className="text-xs font-mono text-blue-400">{inst.stack}</p>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => onToggleStatus(inst.id)} className={`p-2 rounded-lg ${isRunning ? 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'}`} title={isRunning ? "Pause Container" : "Start Container"}>
+                          <Icon name="power" className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => onDeleteInstance(inst.id)} className="p-2 rounded-lg bg-white/5 text-gray-400 hover:text-rose-400" title="Delete Workspace">
+                          <Icon name="trash-2" className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 my-3 p-3 bg-black/40 rounded-lg text-xs font-mono">
+                      <div><span className="text-gray-500 block">CPU Load</span><span className="text-gray-200 font-semibold">{inst.cpu}%</span></div>
+                      <div><span className="text-gray-500 block">RAM</span><span className="text-gray-200 font-semibold">{inst.ram}</span></div>
+                      <div><span className="text-gray-500 block">Region</span><span className="text-gray-300">{inst.region}</span></div>
+                      <div><span className="text-gray-500 block">Touch Ping</span><span className="text-emerald-400 font-semibold">{inst.ping}</span></div>
+                    </div>
+
+                    <div className="text-xs space-y-1 font-mono">
+                      <div className="flex justify-between text-gray-400"><span>TMUX Session:</span><span className="text-purple-300">{inst.tmuxSession}</span></div>
+                      <div className="flex justify-between text-gray-400"><span>Forwarded Ports:</span><span className="text-blue-400">{inst.ports.map(p => `:${p}`).join(', ')}</span></div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/5 flex items-center gap-2">
+                    <button disabled={!isRunning} onClick={() => onNavigate('terminal')} className="flex-1 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40">
+                      <Icon name="terminal" className="w-3.5 h-3.5" /> Web Shell
+                    </button>
+                    <button disabled={!isRunning} onClick={() => onNavigate('device')} className="flex-1 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40">
+                      <Icon name="smartphone" className="w-3.5 h-3.5" /> Device Emulator
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // 3. Toolchain Provisioner - Adds Real Containers to State
+    function ToolchainProvisioner({ onAddContainer, onNavigate }) {
+      const [selectedStack, setSelectedStack] = useState('fullstack-node');
+      const [containerName, setContainerName] = useState('mobile-workspace-x');
+      const [isProvisioning, setIsProvisioning] = useState(false);
+      const [logs, setLogs] = useState([]);
+      const [step, setStep] = useState('configure');
+
+      const stackTemplates = [
+        { id: 'fullstack-node', title: 'Fullstack Web & API', description: 'Node.js 22, TypeScript, React, Next.js, Bun', icon: '⚡', badge: 'Popular for Mobile', stack: 'Node 22 + React 19 + TS' },
+        { id: 'mobile-flutter', title: 'Flutter & Native Android', description: 'Flutter 3.24, Dart, Android SDK 34, Java 17', icon: '📱', badge: 'Turnkey Emulator', stack: 'Flutter 3.24 + Android SDK 34' },
+        { id: 'python-ai', title: 'Python 3.12 & ML Stack', description: 'Python 3.12, PyTorch, CUDA, FastAPI, JupyterLab', icon: '🐍', badge: 'GPU Acceleration', stack: 'Python 3.12 + PyTorch' },
+        { id: 'rust-systems', title: 'Rust & Cloud Native', description: 'Rust 1.80, Cargo, WASM tools, Docker-in-Docker', icon: '🦀', badge: 'High Performance', stack: 'Rust 1.80 + WASM' }
+      ];
+
+      const currentTmpl = stackTemplates.find(t => t.id === selectedStack);
+
+      const startProvisioning = () => {
+        setIsProvisioning(true); setStep('building'); setLogs([]);
+        const buildSteps = [
+          '🚀 Initiating DevDock Turnkey Remote Provisioner...',
+          '📦 Allocating Cloud VM instance (8GB RAM, 4 vCPU, Region: us-east-1)...',
+          `🔧 Pulling base image: ${currentTmpl.title}...`,
+          '⚡ Mounting persistent SSD storage layer...',
+          '🔍 Auto-configuring SSH keys & GPG credentials from Vault...',
+          '🌐 Setting up automated port forwarding tunnels...',
+          '✨ Initializing TMUX background session "dev-mobile-main"...',
+          '✅ DevDock Environment Provisioned Successfully!'
+        ];
+        buildSteps.forEach((log, index) => {
+          setTimeout(() => {
+            setLogs(prev => [...prev, log]);
+            if (index === buildSteps.length - 1) {
+              setIsProvisioning(false); setStep('complete');
+              if (window.confetti) window.confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+              onAddContainer({
+                id: `dev-${Date.now()}`,
+                name: containerName || 'New Cloud Workspace',
+                stack: currentTmpl.stack,
+                status: 'running',
+                region: 'us-east-1',
+                cpu: 15,
+                ram: '2.1 GB / 8.0 GB',
+                ping: '14 ms',
+                ports: [3000, 8080],
+                tmuxSession: 'main-mobile-session'
+              });
+            }
+          }, (index + 1) * 500);
+        });
+      };
+
+      return (
+        <div className="space-y-6">
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Icon name="zap" className="w-6 h-6 text-blue-400" /> Turnkey Toolchain Provisioner</h1>
+
+          {step === 'configure' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {stackTemplates.map((tmpl) => (
+                    <div key={tmpl.id} onClick={() => setSelectedStack(tmpl.id)} className={`glass-card p-5 cursor-pointer border relative ${selectedStack === tmpl.id ? 'border-blue-500 bg-blue-950/20 shadow-[0_0_15px_rgba(59,130,246,0.2)]' : 'border-white/10'}`}>
+                      <div className="flex items-start justify-between"><span className="text-3xl">{tmpl.icon}</span><span className="badge-neon badge-blue">{tmpl.badge}</span></div>
+                      <h3 className="text-base font-bold text-white mt-2">{tmpl.title}</h3>
+                      <p className="text-xs text-gray-400 mt-1">{tmpl.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="glass-panel p-6 space-y-4">
+                <h2 className="text-sm font-semibold text-gray-400 uppercase">Configuration</h2>
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">Container Identifier Name</label>
+                  <input type="text" value={containerName} onChange={(e) => setContainerName(e.target.value)} className="w-full glass-input" />
+                </div>
+                <button onClick={startProvisioning} className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm flex items-center justify-center gap-2">
+                  <Icon name="play" className="w-4 h-4 fill-white" /> Provision Container Now
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(step === 'building' || step === 'complete') && (
+            <div className="glass-panel p-6 space-y-4">
+              <h2 className="text-lg font-bold text-white">{isProvisioning ? `Provisioning "${containerName}"...` : `Environment Successfully Provisioned & Added to Fleet!`}</h2>
+              <div className="bg-black/80 rounded-xl p-4 font-mono text-xs space-y-2 border border-white/10 h-64 overflow-y-auto">
+                {logs.map((log, idx) => <div key={idx} className="text-emerald-400">{log}</div>)}
+              </div>
+              {step === 'complete' && (
+                <div className="flex gap-3 pt-2">
+                  <button onClick={() => setStep('configure')} className="px-4 py-2 bg-slate-800 text-gray-300 text-sm font-medium rounded-xl">Provision Another</button>
+                  <button onClick={() => onNavigate('fleet')} className="px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl flex items-center gap-2">
+                    View in Remote Fleet <Icon name="arrow-right" className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // 4. Interactive Web Shell Terminal
+    function RemoteTerminal({ macroKey, onClearMacro }) {
+      const [terminalHistory, setTerminalHistory] = useState([
+        { text: 'DevDock Remote Edge Terminal (xterm.js WebAssembly bridge)', type: 'system' },
+        { text: 'Connected to tmux session "main-work-01" on us-east-1.devdock.cloud', type: 'system' },
+        { text: 'user@devdock-node-01:~/project $ git status', type: 'prompt' },
+        { text: 'On branch main\nYour branch is up to date with \'origin/main\'.\n\nChanges not staged for commit:\n  modified:   src/App.jsx\n  modified:   src/components/TouchMacroBar.jsx', type: 'output' }
+      ]);
+      const [inputVal, setInputVal] = useState('');
+      const endRef = useRef(null);
+
+      useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [terminalHistory]);
+
+      useEffect(() => {
+        if (macroKey) {
+          if (macroKey.key === 'SIGINT') setTerminalHistory(prev => [...prev, { text: 'user@devdock-node-01:~/project $ ^C', type: 'system' }]);
+          else if (macroKey.key === 'git_sync') handleExecute('git push origin main');
+          else if (macroKey.key === 'tmux_attach') handleExecute('tmux attach -t main-work-01');
+          else setInputVal(prev => prev + (macroKey.key === 'Tab' ? '  ' : macroKey.key === 'Escape' ? '' : macroKey.key));
+          onClearMacro();
+        }
+      }, [macroKey]);
+
+      const handleExecute = (cmdStr) => {
+        const cmd = cmdStr || inputVal;
+        if (!cmd.trim()) return;
+
+        let output = `zsh: command executed: ${cmd}`;
+        const c = cmd.trim().toLowerCase();
+        if (c === 'git status') output = 'On branch main\nChanges to be committed:\n  modified: src/App.jsx\n  modified: src/components/TouchMacroBar.jsx';
+        else if (c === 'pnpm dev' || c === 'npm run dev') output = '  VITE v6.0.7 ready in 140 ms\n  ➜ Local: http://localhost:5173/\n  ➜ DevDock Tunnel: https://3000-devdock-node-01.edge.devdock.cloud';
+        else if (c === 'docker ps') output = 'CONTAINER ID   IMAGE                          STATUS       PORTS\n9b14c3e218a0   devdock/typescript-node:22     Up 2 hours   0.0.0.0:3000->3000/tcp';
+        else if (c === 'flutter doctor') output = '[✓] Flutter 3.24.0\n[✓] Android toolchain (Android SDK 34.0.0)\n[✓] Connected device (1 available)';
+        else if (c === 'help') output = 'Available commands: git status, pnpm dev, flutter doctor, docker ps, tmux ls, clear, help';
+        else if (c === 'clear') { setTerminalHistory([]); setInputVal(''); return; }
+
+        setTerminalHistory(prev => [...prev, { text: `user@devdock-node-01:~/project $ ${cmd}`, type: 'prompt' }, { text: output, type: 'output' }]);
+        setInputVal('');
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="bg-[#05070c] border border-white/10 rounded-2xl p-4 font-mono text-sm h-[520px] flex flex-col justify-between relative shadow-2xl">
+            <div className="space-y-2 overflow-y-auto pr-2 flex-1">
+              {terminalHistory.map((item, idx) => (
+                <div key={idx} className={item.type === 'prompt' ? 'text-emerald-400 font-semibold' : item.type === 'system' ? 'text-gray-500 text-xs italic' : 'text-gray-300 text-xs pl-2 border-l-2 border-blue-500/40 whitespace-pre-wrap'}>
+                  {item.text}
+                </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); handleExecute(); }} className="pt-3 border-t border-white/10 flex items-center gap-2">
+              <span className="text-emerald-400 font-semibold text-xs whitespace-nowrap">user@devdock-node-01:~$</span>
+              <input type="text" value={inputVal} onChange={(e) => setInputVal(e.target.value)} className="flex-1 bg-transparent border-none text-white text-xs outline-none" placeholder="Type command (e.g. git status, pnpm dev, help)..." autoFocus />
+              <button type="submit" className="px-3 py-1 bg-blue-600/30 text-blue-400 text-xs font-semibold rounded hover:bg-blue-600/50">Run</button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // 5. Interactive Mobile Device Emulator Studio
+    function DeviceEmulatorStudio() {
+      const [deviceType, setDeviceType] = useState('iphone');
+      const [isRotated, setIsRotated] = useState(false);
+      const [logcatFilter, setLogcatFilter] = useState('all');
+      const [touchLog, setTouchLog] = useState(null);
+
+      const logs = [
+        { time: '11:28:01', level: 'INFO', msg: 'ADB Server listening on port 5555' },
+        { time: '11:28:03', level: 'DEBUG', msg: 'Metro Bundler connected (React Native 0.76)' },
+        { time: '11:28:05', level: 'WARN', msg: 'Memory usage 42% on Pixel 9 Emulator' },
+        { time: '11:28:10', level: 'INFO', msg: 'Touch macro deck event received: ESC' },
+      ];
+
+      const handleScreenTap = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = Math.round(e.clientX - rect.left);
+        const y = Math.round(e.clientY - rect.top);
+        setTouchLog(`Tap event at X: ${x}px, Y: ${y}px`);
+        setTimeout(() => setTouchLog(null), 2000);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Icon name="smartphone" className="w-6 h-6 text-emerald-400" /> Interactive Mobile Device Emulator</h1>
+              <p className="text-sm text-gray-400">Stream live iOS & Android canvas screens directly over ADB WebRTC.</p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button onClick={() => setDeviceType(deviceType === 'iphone' ? 'pixel' : 'iphone')} className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-mono text-gray-200">
+                Switch to {deviceType === 'iphone' ? 'Android Pixel 9 Pro' : 'iOS iPhone 16 Pro'}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+            {/* Phone Canvas Container */}
+            <div className="lg:col-span-1 flex justify-center">
+              <div className="phone-frame cursor-pointer" onClick={handleScreenTap}>
+                <div className="phone-notch" />
+                <div className="w-full h-full pt-10 px-4 pb-6 flex flex-col justify-between bg-gradient-to-b from-slate-900 to-slate-950">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-[11px] text-gray-400 font-mono">
+                      <span>9:41 AM</span>
+                      <span>5G 100%</span>
+                    </div>
+
+                    <div className="p-4 bg-blue-600/20 border border-blue-500/30 rounded-2xl text-center space-y-2">
+                      <Icon name="sparkles" className="w-8 h-8 text-blue-400 mx-auto" />
+                      <h3 className="text-sm font-bold text-white">DevDock App Live</h3>
+                      <p className="text-xs text-gray-300">Tap anywhere to test touch events</p>
+                    </div>
+
+                    {touchLog && (
+                      <div className="p-2 bg-emerald-950/80 border border-emerald-500 text-emerald-300 text-xs font-mono text-center rounded-lg animate-bounce">
+                        {touchLog}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="w-24 h-1 bg-white/30 rounded-full mx-auto" />
+                </div>
+              </div>
+            </div>
+
+            {/* Logcat Stream Panel */}
+            <div className="lg:col-span-2 glass-panel p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="text-sm font-bold text-white font-mono flex items-center gap-2">
+                  <Icon name="terminal" className="w-4 h-4 text-purple-400" /> Live ADB / Logcat Stream
+                </span>
+                <span className="badge-neon badge-emerald">Connected (5555)</span>
+              </div>
+
+              <div className="bg-[#05070c] p-4 rounded-xl font-mono text-xs space-y-2 h-72 overflow-y-auto border border-white/10">
+                {logs.map((l, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-gray-500">[{l.time}]</span>
+                    <span className={l.level === 'WARN' ? 'text-amber-400' : 'text-emerald-400'}>{l.level}</span>
+                    <span className="text-gray-200">{l.msg}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 6. Automated Git Workflows
+    function GitWorkflowStudio() {
+      const [files, setFiles] = useState([
+        { name: 'src/App.jsx', status: 'M', additions: 42, deletions: 12, staged: true },
+        { name: 'src/components/TouchMacroBar.jsx', status: 'A', additions: 86, deletions: 0, staged: true },
+        { name: 'src/components/RemoteTerminal.jsx', status: 'M', additions: 115, deletions: 8, staged: false }
+      ]);
+      const [isSyncing, setIsSyncing] = useState(false);
+
+      const toggleStaged = (idx) => {
+        setFiles(prev => prev.map((f, i) => i === idx ? { ...f, staged: !f.staged } : f));
+      };
+
+      const handleSync = () => {
+        setIsSyncing(true);
+        setTimeout(() => {
+          setIsSyncing(false);
+          if (window.confetti) window.confetti({ particleCount: 60, spread: 50, origin: { y: 0.7 } });
+        }, 1000);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Icon name="git-branch" className="w-6 h-6 text-emerald-400" /> Automated Git Workflows</h1>
+            <button onClick={handleSync} disabled={isSyncing} className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm rounded-xl shadow-lg flex items-center gap-2">
+              <Icon name="sparkles" className="w-4 h-4" /> {isSyncing ? 'Syncing...' : '1-Tap Auto Sync'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="glass-panel p-5 space-y-3">
+              <h3 className="text-xs font-semibold text-gray-400 uppercase">Staged / Unstaged Files</h3>
+              <div className="space-y-2">
+                {files.map((file, idx) => (
+                  <div key={idx} onClick={() => toggleStaged(idx)} className="flex items-center justify-between p-2.5 bg-black/40 rounded-lg text-xs font-mono border border-white/5 cursor-pointer hover:border-white/20">
+                    <span className={file.staged ? 'text-emerald-400' : 'text-gray-400'}>{file.name}</span>
+                    <span className="text-xs font-bold">{file.staged ? '[Staged]' : '[Unstaged]'}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-2 glass-panel p-5 space-y-4">
+              <span className="text-sm font-bold text-white font-mono">Diff Inspector: src/components/TouchMacroBar.jsx</span>
+              <div className="bg-[#05070c] p-4 rounded-xl font-mono text-xs space-y-1 border border-white/10">
+                <div className="text-gray-500">@@ -1,6 +1,12 @@</div>
+                <div className="text-rose-400 bg-rose-950/30 p-1">- const macros = ['ESC', 'TAB', 'CTRL'];</div>
+                <div className="text-emerald-400 bg-emerald-950/30 p-1">+ const macros = [{ label: 'ESC', key: 'Escape' }, { label: 'GIT SYNC', key: 'git_sync' }];</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 7. Port Forward Tunnels & QR Modal
+    function PortTunnelManager() {
+      const [tunnels, setTunnels] = useState([
+        { port: 3000, target: 'Vite React App', publicUrl: 'https://3000-devdock-node-01.edge.devdock.cloud' },
+        { port: 8080, target: 'FastAPI Backend', publicUrl: 'https://8080-devdock-node-01.edge.devdock.cloud' },
+        { port: 5555, target: 'Android Emulator ADB Stream', publicUrl: 'https://5555-devdock-node-01.edge.devdock.cloud' }
+      ]);
+      const [showQrPort, setShowQrPort] = useState(null);
+
+      return (
+        <div className="space-y-6">
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Icon name="globe" className="w-6 h-6 text-cyan-400" /> Port Forwarding & Tunnels</h1>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {tunnels.map((t) => (
+              <div key={t.port} className="glass-card p-5 space-y-4">
+                <div className="flex justify-between items-start">
+                  <div><span className="badge-neon badge-blue">Port :{t.port}</span><h3 className="text-base font-bold text-white mt-1">{t.target}</h3></div>
+                  <button onClick={() => setShowQrPort(t.port)} className="p-2 bg-purple-500/10 text-purple-400 rounded-xl"><Icon name="qr-code" className="w-5 h-5" /></button>
+                </div>
+                <div className="bg-black/50 p-2.5 rounded-lg text-xs font-mono text-cyan-300 truncate">{t.publicUrl}</div>
+              </div>
+            ))}
+          </div>
+
+          {showQrPort && (
+            <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+              <div className="glass-panel p-6 max-w-sm text-center space-y-4 relative">
+                <button onClick={() => setShowQrPort(null)} className="absolute top-4 right-4 text-gray-400"><Icon name="x" className="w-5 h-5" /></button>
+                <h3 className="text-lg font-bold text-white">Scan for Mobile Preview</h3>
+                <div className="bg-white p-4 rounded-2xl mx-auto inline-block">
+                  <svg className="w-40 h-40" viewBox="0 0 100 100"><path d="M0 0h30v30H0zM70 0h30v30H70zM0 70h30v30H0z" fill="#000"/><path d="M5 5h20v20H5zM75 5h20v20H75zM5 75h20v20H5z" fill="#fff"/></svg>
+                </div>
+                <p className="text-xs font-mono text-cyan-300">Port :{showQrPort}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // 8. Key & Certificate Vault
+    function VaultManager() {
+      const [keys, setKeys] = useState([
+        { id: 1, name: 'Mobile Dev iPad Pro Key (ED25519)', type: 'SSH Key' },
+        { id: 2, name: 'GitHub Automated GPG Signing Key', type: 'GPG Key' }
+      ]);
+      const [nameInput, setNameInput] = useState('');
+
+      const addKey = () => {
+        if (!nameInput.trim()) return;
+        setKeys(prev => [...prev, { id: Date.now(), name: nameInput, type: 'SSH Key' }]);
+        setNameInput('');
+      };
+
+      return (
+        <div className="space-y-6">
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Icon name="lock" className="w-6 h-6 text-purple-400" /> Key & Certificate Vault</h1>
+
+          <div className="glass-panel p-5 space-y-4">
+            <div className="flex gap-2">
+              <input type="text" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder="Key identifier..." className="flex-1 glass-input" />
+              <button onClick={addKey} className="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold text-xs">Add SSH Key</button>
+            </div>
+
+            <div className="space-y-2">
+              {keys.map((k) => (
+                <div key={k.id} className="glass-card p-3 flex justify-between items-center text-xs font-mono">
+                  <span className="text-white font-bold">{k.name}</span>
+                  <span className="badge-neon badge-purple">{k.type}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 9. Main Master App Layout
+    function App() {
+      const [activeTab, setActiveTab] = useState('fleet');
+      const [macroKeyTrigger, setMacroKeyTrigger] = useState(null);
+
+      // Main instances state shared across app
+      const [instances, setInstances] = useState([
+        { id: 'dev-node-01', name: 'Primary Fullstack Container', stack: 'Node 22 + React 19 + TS', status: 'running', region: 'us-east-1', cpu: 18, ram: '3.4 GB / 8.0 GB', ping: '14 ms', ports: [3000, 8080], tmuxSession: 'main-work-01' },
+        { id: 'dev-flutter-02', name: 'Mobile Flutter & Android Container', stack: 'Flutter 3.24 + Android SDK 34', status: 'running', region: 'eu-central-1', cpu: 42, ram: '6.1 GB / 16.0 GB', ping: '28 ms', ports: [8081, 5555], tmuxSession: 'flutter-app-mobile' }
+      ]);
+
+      const handleToggleStatus = (id) => {
+        setInstances(prev => prev.map(inst => inst.id === id ? { ...inst, status: inst.status === 'running' ? 'paused' : 'running', cpu: inst.status === 'running' ? 0 : 20 } : inst));
+      };
+
+      const handleDeleteInstance = (id) => {
+        setInstances(prev => prev.filter(inst => inst.id !== id));
+      };
+
+      const handleAddContainer = (newInst) => {
+        setInstances(prev => [newInst, ...prev]);
+      };
+
+      const navItems = [
+        { id: 'fleet', label: 'Remote Fleet', icon: 'server' },
+        { id: 'provisioner', label: 'Provisioner', icon: 'zap' },
+        { id: 'terminal', label: 'Web Shell & TMUX', icon: 'terminal' },
+        { id: 'device', label: 'Device Emulator', icon: 'smartphone' },
+        { id: 'git', label: 'Git Workflows', icon: 'git-branch' },
+        { id: 'tunnels', label: 'Port Tunnels', icon: 'globe' },
+        { id: 'vault', label: 'Keys & Vault', icon: 'lock' },
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col pb-12">
+          <TouchMacroBar onMacroTrigger={setMacroKeyTrigger} />
+
+          <header className="bg-[#0a0e17]/90 border-b border-white/10 px-4 py-3 sticky top-0 z-40 backdrop-blur-xl">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('fleet')}>
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/30"><Icon name="zap" className="w-5 h-5 text-white" /></div>
+                <div>
+                  <span className="font-extrabold text-lg text-white">DevDock</span>
+                  <span className="badge-neon badge-blue ml-2 text-[10px]">Fully Functional</span>
+                </div>
+              </div>
+
+              <nav className="flex items-center gap-1 bg-black/40 p-1 rounded-xl overflow-x-auto no-scrollbar">
+                {navItems.map(item => (
+                  <button key={item.id} onClick={() => setActiveTab(item.id)} className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap ${activeTab === item.id ? 'bg-blue-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}>
+                    <Icon name={item.icon} className="w-4 h-4" /> <span>{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </header>
+
+          <main className="max-w-7xl mx-auto w-full px-4 pt-6 flex-1">
+            {activeTab === 'fleet' && <FleetDashboard instances={instances} onToggleStatus={handleToggleStatus} onDeleteInstance={handleDeleteInstance} onNavigate={setActiveTab} onLaunchIDE={() => window.open('https://vscode.dev', '_blank')} />}
+            {activeTab === 'provisioner' && <ToolchainProvisioner onAddContainer={handleAddContainer} onNavigate={setActiveTab} />}
+            {activeTab === 'terminal' && <RemoteTerminal macroKey={macroKeyTrigger} onClearMacro={() => setMacroKeyTrigger(null)} />}
+            {activeTab === 'device' && <DeviceEmulatorStudio />}
+            {activeTab === 'git' && <GitWorkflowStudio />}
+            {activeTab === 'tunnels' && <PortTunnelManager />}
+            {activeTab === 'vault' && <VaultManager />}
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

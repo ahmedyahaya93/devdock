@@ -1,0 +1,27 @@
+# Binaries & Build Artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+dock
+
+# DevDock Local Environment Test State
+/.devdock/
+/scratch/
+
+# Node & Frontend Build Artifacts
+/web/node_modules/
+/web/dist/
+.DS_Store
+Thumbs.db
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*~
